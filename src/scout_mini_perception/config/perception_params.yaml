@@ -1,0 +1,30 @@
+# Parameters for the YOLO detector and the human stop node.
+# Topic names assume the RealSense driver is launched with align_depth.enable:=true.
+# Verify with `ros2 topic list` on the robot and edit here if they differ.
+
+object_detection_node:
+  ros__parameters:
+    image_topic: "/camera/color/image_raw"
+    model_path: "yolov8n.pt"
+    confidence_threshold: 0.5
+    target_classes: ["person"]
+
+human_stop:
+  ros__parameters:
+    detection_topic: "detected_objects"
+    depth_topic: "/camera/aligned_depth_to_color/image_raw"
+    camera_info_topic: "/camera/color/camera_info"
+    cmd_vel_topic: "safety/cmd_vel"
+    target_class: "person"
+    control_rate: 20.0
+
+    # Stop zone: a person within this angle of the camera axis and this distance
+    corridor_half_angle: 0.5236   # 30 degrees
+    stop_distance: 1.5            # metres
+    hold_time: 2.0                # seconds to stay stopped after the last sighting
+
+    # Depth handling (RealSense 16UC1 is millimetres)
+    depth_scale: 0.001
+    depth_min: 0.3
+    depth_max: 5.0
+    roi_fraction: 0.5
